@@ -260,7 +260,7 @@ GEM
     mime-types (3.7.0)
       logger
       mime-types-data (~> 3.2025, >= 3.2025.0507)
-    mime-types-data (3.2026.1027)
+    mime-types-data (3.2026.1103)
     mini_mime (1.1.5)
     mini_portile2 (2.8.9)
     minitest (6.1.0)
@@ -312,7 +312,7 @@ GEM
     parser (3.3.13.0)
       ast (~> 2.4.1)
       racc
-    playwright-ruby-client (1.64.0)
+    playwright-ruby-client (1.65.0)
       base64
       concurrent-ruby (>= 1.1.6)
       mime-types (>= 3.0)
@@ -544,7 +544,7 @@ DEPENDENCIES
   letter_opener_web
   listen (~> 3.10)
   mocha (~> 3.0)
-  playwright-ruby-client (~> 1.64.0)
+  playwright-ruby-client (~> 1.65.0)
   propshaft
   puma (>= 5.0)
   rails (~> 8.1.4, >= 8.1.4.1)
