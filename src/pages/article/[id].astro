@@ -1,0 +1,70 @@
+---
+import { render } from 'astro:content';
+import type { InferGetStaticPropsType } from 'astro';
+import Layout from '../../layouts/Layout.astro';
+import { articles } from '../../lib/articles';
+import { articlePath, dateLabel } from '../../lib/article-rules.mjs';
+import site from '../../data/site.json';
+export async function getStaticPaths() {
+  const entries = await articles();
+  return entries.map((entry, index) => ({
+    params: { id: String(entry.data.articleId) },
+    props: { entry, previous: entries[index - 1], next: entries[index + 1] },
+  }));
+}
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { entry, previous, next } = Astro.props;
+const { Content } = await render(entry);
+const { data } = entry;
+---
+
+<Layout
+  title={data.title}
+  description={data.summary || site.description}
+  image={data.image}
+  article
+>
+  <div class="article-layout">
+    <article class="article-paper">
+      {
+        data.image && (
+          <img class="article-cover" src={data.image} alt="" width="1200" height="630" />
+        )
+      }
+      <header class="article-heading">
+        <time datetime={data.date.toISOString()}>{dateLabel(data.date)}</time><h1>{data.title}</h1>
+      </header>
+      <div class="prose"><Content /></div>
+      <nav class="article-nav" aria-label="記事ナビゲーション">
+        <div>
+          {
+            previous && (
+              <a
+                href={articlePath(previous.data.articleId)}
+                aria-label={`新しい記事: ${previous.data.title}`}
+              >
+                ← PREV
+              </a>
+            )
+          }
+        </div>
+        <a href="/">HOME</a>
+        <div>
+          {
+            next && (
+              <a
+                href={articlePath(next.data.articleId)}
+                aria-label={`古い記事: ${next.data.title}`}
+              >
+                NEXT →
+              </a>
+            )
+          }
+        </div>
+      </nav>
+    </article>
+    <aside class="author">
+      <strong>{site.author}</strong><p>{site.description}</p><a href="/about">ABOUT</a>
+    </aside>
+  </div>
+</Layout>

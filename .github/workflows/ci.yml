@@ -1,161 +1,28 @@
 name: CI
-
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
-
+    branches: [main]
+permissions:
+  contents: read
 jobs:
   test:
-    runs-on: ubuntu-24.04
-
+    runs-on: ubuntu-latest
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v7
-
-    - name: Set up Ruby
-      uses: ruby/setup-ruby@v1
-      with:
-        bundler-cache: true
-
-    - name: Install libvips
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y libvips-dev libvips42
-
-    - name: Set up Node.js
-      uses: actions/setup-node@v7
-      with:
-        node-version-file: '.node-version'
-        cache: 'npm'
-
-    - name: Install JavaScript dependencies
-      run: npm ci
-
-    - name: Check dependencies and application security
-      run: |
-        bundle exec bundler-audit check --update
-        bundle exec brakeman --no-pager
-        npm audit
-
-    # Playwright browsers not needed since we're skipping system tests
-    # - name: Install Playwright browsers
-    #   run: |
-    #     npx playwright install --with-deps
-    #     npx playwright install chromium
-
-    - name: Precompile assets
-      env:
-        RAILS_ENV: test
-      run: |
-        bin/rails assets:precompile
-
-    - name: Setup Database
-      env:
-        RAILS_ENV: test
-      run: |
-        bin/rails db:test:prepare
-
-    - name: Run tests
-      env:
-        RAILS_ENV: test
-        COVERAGE: "true"
-      run: |
-        bin/rails test
-
-    - name: Upload coverage to Coveralls
-      uses: coverallsapp/github-action@v2
-      env:
-        # The action uses curl without HTTP failure detection or retries.
-        CURL_HOME: ${{ github.workspace }}/.github/coveralls-curl
-      with:
-        github-token: ${{ secrets.GITHUB_TOKEN }}
-        file: coverage/lcov.info
-        format: lcov
-        fail-on-error: true
-        # Keep the binary and checksum on the same release.
-        coverage-reporter-version: v0.6.22
-
-    - name: Run system tests
-      env:
-        RAILS_ENV: test
-        CI: true
-        SKIP_PLAYWRIGHT_TESTS: true
-      run: |
-        # Skip Playwright system tests in CI for now due to stability issues
-        # bin/rails test:system
-        echo "Playwright system tests skipped in CI environment"
-
-  deploy:
-    needs: test
-    runs-on: ubuntu-24.04
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v7
-
-    - name: Set up Ruby
-      uses: ruby/setup-ruby@v1
-      with:
-        bundler-cache: true
-
-    - name: Install libvips
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y libvips-dev libvips42
-
-    - name: Install Kamal
-      run: gem install kamal
-
-    - name: Set up SSH
-      uses: webfactory/ssh-agent@v0.10.0
-      with:
-        ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
-
-    - name: Add server to known hosts
-      run: |
-        mkdir -p ~/.ssh
-        ssh-keyscan 153.121.42.228 >> ~/.ssh/known_hosts
-        chmod 644 ~/.ssh/known_hosts
-
-    - name: Setup secrets for Kamal
-      env:
-        KAMAL_REGISTRY_PASSWORD: ${{ secrets.KAMAL_REGISTRY_PASSWORD }}
-        RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
-      run: |
-        set -e
-        if [[ -z "${KAMAL_REGISTRY_PASSWORD}" ]] || [[ -z "${RAILS_MASTER_KEY}" ]]; then
-          echo "Error: Required secrets (KAMAL_REGISTRY_PASSWORD, RAILS_MASTER_KEY) are not set" >&2
-          exit 1
-        fi
-        # Create temporary secret files for CI
-        echo "KAMAL_REGISTRY_PASSWORD=${KAMAL_REGISTRY_PASSWORD}" > .env.kamal
-        mkdir -p config/credentials
-        echo "${RAILS_MASTER_KEY}" > config/credentials/production.key
-
-    - name: Release existing Kamal deploy lock
-      run: |
-        kamal lock release || echo "No existing lock to release"
-
-    - name: Deploy with Kamal
-      env:
-        SMTP_USER_NAME: ${{ secrets.SMTP_USER_NAME }}
-        SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
-        MAILER_FROM: ${{ secrets.MAILER_FROM }}
-        INITIAL_ADMIN_EMAIL: ${{ secrets.INITIAL_ADMIN_EMAIL }}
-        INITIAL_ADMIN_USER_ID: ${{ secrets.INITIAL_ADMIN_USER_ID }}
-        INITIAL_ADMIN_PASSWORD: ${{ secrets.INITIAL_ADMIN_PASSWORD }}
-      run: |
-        if [[ -z "$SMTP_USER_NAME" || -z "$SMTP_PASSWORD" || -z "$MAILER_FROM" ]]; then
-          echo "Error: SMTP_USER_NAME, SMTP_PASSWORD and MAILER_FROM secrets are required" >&2
-          exit 1
-        fi
-        kamal deploy
-
-    - name: Cleanup secrets
-      if: always()
-      run: |
-        rm -f .env.kamal
-        rm -f config/credentials/production.key
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run lint
+      - run: npm test
+      - run: npm run test:site
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - run: npm audit

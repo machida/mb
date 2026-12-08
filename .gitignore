@@ -50,3 +50,17 @@ node_modules/
 .claude_todo.md
 .pr_description*.md
 public/assets/cropperjs/
+
+# Astro / Cloudflare. Keep legacy local Rails data out of commits.
+/dist/
+/.astro/
+/.cloudflare/
+/.test-dist/
+/node_modules/
+/vendor/
+/app/
+/coverage/
+/Materials/
+/test-results/
+/playwright-report/
+/artifacts/

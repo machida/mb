@@ -1,0 +1,33 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { articlePath, dateLabel } from '../lib/article-rules.mjs';
+interface Props {
+  entries: CollectionEntry<'articles'>[];
+}
+const { entries } = Astro.props;
+---
+
+<div class="article-list">
+  {
+    entries.map(({ data }) => (
+      <article>
+        <a
+          class:list={['article-item', { 'without-image': !data.image }]}
+          href={articlePath(data.articleId)}
+        >
+          <time datetime={data.date.toISOString()}>{dateLabel(data.date)}</time>
+          {data.image && (
+            <div class="thumbnail">
+              <img src={data.image} alt="" loading="lazy" width="600" height="314" />
+            </div>
+          )}
+          <div>
+            <h2>{data.title}</h2>
+            {data.summary && <p>{data.summary}</p>}
+          </div>
+        </a>
+      </article>
+    ))
+  }
+</div>
+{entries.length === 0 && <p class="empty">記事がまだありません</p>}

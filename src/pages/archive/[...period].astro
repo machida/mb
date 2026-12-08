@@ -1,0 +1,43 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ArticleList from '../../components/ArticleList.astro';
+import { articles } from '../../lib/articles';
+import { dateLabel } from '../../lib/article-rules.mjs';
+export async function getStaticPaths() {
+  const entries = await articles();
+  const periods = [
+    ...new Set(
+      entries.flatMap(({ data }) => {
+        const date = dateLabel(data.date);
+        return [date.slice(0, 4), `${date.slice(0, 4)}/${Number(date.slice(5, 7))}`];
+      }),
+    ),
+  ];
+  return [undefined, ...periods].map((period) => ({
+    params: { period },
+    props: {
+      period,
+      entries: entries.filter(
+        ({ data }) =>
+          !period ||
+          (period.includes('/')
+            ? `${dateLabel(data.date).slice(0, 4)}/${Number(dateLabel(data.date).slice(5, 7))}` ===
+              period
+            : dateLabel(data.date).startsWith(period)),
+      ),
+      years: [...new Set(entries.map(({ data }) => dateLabel(data.date).slice(0, 4)))],
+    },
+  }));
+}
+const { period, entries, years } = Astro.props;
+---
+
+<Layout title={period ? `ARCHIVE ${period}` : 'ARCHIVE'}>
+  <h1 class="page-title">ARCHIVE {period}</h1>
+  <nav class="archive-nav" aria-label="年別アーカイブ">
+    <a href="/archive">すべて</a>{
+      years.map((year: string) => <a href={`/archive/${year}`}>{year}</a>)
+    }
+  </nav>
+  <ArticleList entries={entries} />
+</Layout>

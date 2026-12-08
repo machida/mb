@@ -1,0 +1,10 @@
+---
+import Layout from '../layouts/Layout.astro';
+import site from '../data/site.json';
+---
+
+<Layout title="ABOUT"
+  ><section class="simple-page">
+    <h1>ABOUT</h1><div class="prose">{site.about.split('\n').map((line) => <p>{line}</p>)}</div>
+  </section></Layout
+>

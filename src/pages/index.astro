@@ -1,0 +1,8 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ArticleList from '../components/ArticleList.astro';
+import { articles } from '../lib/articles';
+const entries = await articles();
+---
+
+<Layout home><section aria-label="記事一覧"><ArticleList entries={entries} /></section></Layout>

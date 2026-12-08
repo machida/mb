@@ -1,0 +1,33 @@
+# Astro / Pages CMS移行状況
+
+- 方針: 既存記事は移行しない。記事URL `/article/数字` を維持する。
+- 公開: Cloudflare Workers Static Assets。Cloudflare Pagesは使用しない。
+- 記事編集: Pages CMS。記事番号・下書き・概要・画像・本文を編集する。
+- Googleログインの未完了作業はstash `paused Google login before Pages CMS migration` に退避済み。
+- 旧Railsソースは移行ブランチから削除。Git履歴に残す。追跡対象の開発DBも削除対象。Git管理外のデータを公開用にコピーせず、既存VPS・本番DB・GCS・DNSは変更していない。
+- 実装: Astro、CMS設定、番号付きURL、下書き除外、年月アーカイブ、RSS、サイトマップ、404、サニタイズ、Workers設定。
+- 検証: Astroの型検査はエラー・警告0件。ユニットテスト6件、テスト記事での静的ビルド検証、本番記事0件のビルド、PC・スマートフォンのブラウザー検証に成功。cf deployのdry-runも成功（アップロードなし）。
+- 外部設定: cf CLIは未ログイン。Workers作成・Git連携・Pages CMS接続・独自ドメイン切替は未完了。
+
+## 確認した内容
+
+- `npm test`: 下書きの除外、番号重複・不正番号・ファイル名不一致の拒否、日本時間の日付。
+- `npm run test:site`: 数字URL、canonical、年月アーカイブ、RSS、サイトマップ、下書き混入防止、危険なHTMLの除去。
+- `npm run test:browser`: ChromiumでPC（1440px）・スマートフォン（390px）の画像読み込み、ナビゲーション、横はみ出しなし、下書きURLの404。
+- `npx cf deploy dist --dry-run`: 静的アセット専用の成果物を生成。
+
+ブラウザー検証はローカルHTTPサーバー上のビルド済みHTMLが対象。Workers実環境のリダイレクト・ヘッダー・DNS・証明書は公開時に別途確認する。
+
+確認画像: [記事0件のトップ（PC）](screenshots/home-desktop.png) / [テスト記事（スマートフォン）](screenshots/article-mobile.png)。画像内の記事はテスト用で、本番には含まれない。
+
+## 次の作業
+
+1. Cloudflare認証とWorkerへの初回配信。返されたworkers.dev URLで応答・404・ヘッダー・`/feed` の転送を確認する。
+2. 移行PRとCI結果を確認し、mainへ反映する。
+3. Workers BuildsのGit連携とPages CMSのリポジトリ接続を設定する。
+4. Pages CMSで下書き保存・画像アップロード・公開操作を確認し、自動ビルドと公開結果を照合する。
+5. 現在のDNS設定を控え、確認後に `mxchida.com` を切り替える。既存VPSは停止・削除しない。
+
+具体的な操作は [セットアップと公開](setup.md)、記事の操作は [編集ガイド](editing.md) を参照。認証済み・PR作成済み・公開済みは、それぞれ実際の結果を確認してから更新する。
+
+最終更新: 2026-12-08。作業ブランチ: `feature/astro-pages-cms`。

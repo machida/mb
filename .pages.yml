@@ -1,0 +1,59 @@
+media:
+  input: static/media
+  output: /media
+content:
+  - name: articles
+    label: 記事
+    type: collection
+    path: content/articles
+    format: yaml-frontmatter
+    filename: '{articleId}.md'
+    subfolders: false
+    view:
+      fields: [articleId, title, date, draft]
+      primary: title
+      sort: [articleId, date, title]
+      default:
+        sort: articleId
+        order: desc
+    fields:
+      - name: articleId
+        label: 記事番号
+        type: number
+        required: true
+        description: '新規記事は一覧の最大番号に1を足してください。URLは /article/番号 になります。作成後は変更しません。'
+        options:
+          min: 1
+          step: 1
+      - name: title
+        label: タイトル
+        type: string
+        required: true
+      - name: date
+        label: 公開日
+        type: date
+        required: true
+      - name: draft
+        label: 下書き
+        type: boolean
+        default: true
+        description: 'オンの間はサイトに表示されません。公開するにはオフにして保存します。'
+      - name: summary
+        label: 概要
+        type: text
+      - name: image
+        label: アイキャッチ画像
+        type: image
+      - name: body
+        label: 本文
+        type: rich-text
+        required: true
+  - name: site
+    label: サイト設定
+    type: file
+    path: src/data/site.json
+    fields:
+      - { name: title, label: サイト名, type: string, required: true }
+      - { name: description, label: サイトの説明, type: text, required: true }
+      - { name: author, label: 著者名, type: string, required: true }
+      - { name: about, label: プロフィール, type: text, required: true }
