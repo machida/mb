@@ -41,3 +41,11 @@
 - 実URLでトップ200、`/feed` → `/feed.xml` の301、`/article/124` の404、CSP等のヘッダーを確認。
 - 接続先アカウントの `cf zones list --name mxchida.com` は0件。ドメインの管理先・利用するCloudflareアカウントを確認してから独自ドメイン設定へ進む。
 - DNS・既存VPSは変更していない。Git連携とPages CMSの接続はこれから。
+
+## ネームサーバー変更（2026-12-08）
+
+- ユーザー確認: `@mxchida.com` のメールは未利用。
+- Value Domain One Panelで `mxchida.com` のネームサーバーをカスタマイズに変更し、`anna.ns.cloudflare.com` と `sage.ns.cloudflare.com` の2件だけを保存。画面の「ネームサーバーの設定を更新しました」と設定値を確認。
+- 変更前の登録値: `ns11.value-domain.com` / `ns12.value-domain.com` / `ns13.value-domain.com`。DNSSECは管理画面で未利用。
+- 保存直後の `.com` 権威サーバーへの照会は変更前の3件を返した。管理画面の保存は完了、DNSの委任反映は未確認。
+- Cloudflareには既存VPSを指すルートとwwwのAレコードが取り込まれている（ユーザー提示画面で確認）。Workersの独自ドメイン接続は別途必要。
