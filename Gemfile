@@ -17,7 +17,7 @@ gem "stimulus-rails"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder"
 # Image processing
-gem "image_processing", "~> 2.0"
+gem "image_processing", "~> 2.3"
 gem "ruby-vips", "~> 2.3"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
