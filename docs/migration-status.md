@@ -7,7 +7,7 @@
 - 旧Railsソースは移行ブランチから削除。Git履歴に残す。追跡対象の開発DBも削除対象。Git管理外のデータを公開用にコピーせず、既存VPS・本番DB・GCS・DNSは変更していない。
 - 実装: Astro、CMS設定、番号付きURL、下書き除外、年月アーカイブ、RSS、サイトマップ、404、サニタイズ、Workers設定。
 - 検証: Astroの型検査はエラー・警告0件。ユニットテスト6件、テスト記事での静的ビルド検証、本番記事0件のビルド、PC・スマートフォンのブラウザー検証に成功。cf deployのdry-runも成功（アップロードなし）。
-- 外部設定: cf CLIは未ログイン。Workers作成・Git連携・Pages CMS接続・独自ドメイン切替は未完了。
+- 外部設定: cf CLI認証とWorkersへの初回配信が完了。Git連携・Pages CMS接続・独自ドメイン切替は未完了。
 
 ## 確認した内容
 
@@ -31,3 +31,13 @@
 具体的な操作は [セットアップと公開](setup.md)、記事の操作は [編集ガイド](editing.md) を参照。認証済み・PR作成済み・公開済みは、それぞれ実際の結果を確認してから更新する。
 
 最終更新: 2026-12-08。作業ブランチ: `feature/astro-pages-cms`。
+
+## 初回仮公開（2026-12-08）
+
+- URL: https://machida-blog.machida-0ab.workers.dev
+- Worker: `machida-blog`、アカウント: `@machida`。
+- 配信バージョン: `33504581-e808-43cb-8008-2b2187de7bb2`。
+- `cf auth whoami` で認証を確認し、ビルド・dry-run後に `cf deploy dist` が成功。
+- 実URLでトップ200、`/feed` → `/feed.xml` の301、`/article/124` の404、CSP等のヘッダーを確認。
+- 接続先アカウントの `cf zones list --name mxchida.com` は0件。ドメインの管理先・利用するCloudflareアカウントを確認してから独自ドメイン設定へ進む。
+- DNS・既存VPSは変更していない。Git連携とPages CMSの接続はこれから。
