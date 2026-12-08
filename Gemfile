@@ -83,7 +83,7 @@ group :test do
   gem "playwright-ruby-client", "~> 1.65.0"
 
   # HTTP request stubbing for testing
-  gem "webmock", "~> 3.26"
+  gem "webmock", "~> 4.3"
 end
 
 gem "tailwindcss-rails", "~> 4.6", group: [ :development, :test ]
