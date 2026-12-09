@@ -32,3 +32,7 @@ Google OAuthクライアントは不要です。Pages CMSのGitHub認証と編�
 - https://developers.cloudflare.com/workers/static-assets/
 - https://developers.cloudflare.com/cf/projects/cloudflare-config/
 - https://pagescms.org/docs/
+
+## 現在の接続状態（2026-12-09）
+
+`mxchida.com` はWorkersに接続済み。設定は `cloudflare.config.ts` の `worker.domains` に保持する。www転送とGit連携・Pages CMS接続は未完了。詳細は [移行状況](migration-status.md) を参照。

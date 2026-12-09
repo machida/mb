@@ -49,3 +49,17 @@
 - 変更前の登録値: `ns11.value-domain.com` / `ns12.value-domain.com` / `ns13.value-domain.com`。DNSSECは管理画面で未利用。
 - 保存直後の `.com` 権威サーバーへの照会は変更前の3件を返した。管理画面の保存は完了、DNSの委任反映は未確認。
 - Cloudflareには既存VPSを指すルートとwwwのAレコードが取り込まれている（ユーザー提示画面で確認）。Workersの独自ドメイン接続は別途必要。
+
+## 独自ドメイン切替準備（2026-12-08）
+
+- `.com` 権威サーバーでCloudflareの2つのNSへの委任を確認。Cloudflareゾーンはactive。
+- 切替前DNS: `mxchida.com` と `www.mxchida.com` はともにA `153.121.42.228`、proxied=true、TTL=auto。
+- 切替先はWorker `machida-blog`。wwwの301転送は未完了。Workers Static Assetsの_redirectsで絶対URLの転送元は拒否されたため、別の転送ルールが必要。
+- 戻す場合はWorkersのCustom Domainsを外して上記Aレコードを復元する。VPSは停止しない。
+
+## 独自ドメイン公開確認（2026-12-09）
+
+- 12月8日にルートの旧Aレコードを削除し、`cloudflare.config.ts` の `domains: ['mxchida.com']` をデプロイ。バージョン `5c53b78a-827b-4c39-b626-ff2900811305`。
+- 12月9日に `https://mxchida.com/` の200と本番ビルドHTMLのSHA-256完全一致を確認。TLS検証を無効化していない。
+- `/feed` は `/feed.xml` へ301転送。CSP等のヘッダーも確認。
+- 未完了: www転送、移行PRの公開・main反映、Workers BuildsのGit連携、Pages CMS接続。
