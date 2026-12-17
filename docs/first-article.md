@@ -4,6 +4,10 @@
 
 - タイトル: ブログを始めました。
 - 内容: 開始の挨拶、Astro・Pages CMS・Cloudflare Workers Static Assetsの構成、Railsから変更した理由、記事URL。
-- `draft: true`。本文確認前のため、公開・pushは行わない。
+- 作成時は `draft: true` でローカルに保存。
 - 自動公開の完走はこの記事作成では検証していないため、稼働実績として本文に記載しない。
 - ローカル検証: `npm run build` 成功。`dist/` に記事タイトル・記事URLが含まれないことを確認。
+
+## Pages CMSへの反映（2026-12-17）
+
+ローカルブランチだけに保存した記事は、Pages CMSで開いている `main` には表示されない。記事を管理画面で編集できるように、PR経由で `main` に取り込む。`draft: true` は維持するため、Webサイトには公開されない。
